@@ -162,7 +162,20 @@ I chose this over optimistic locking or a single conditional `UPDATE … WHERE s
 
 **Validation.** All input is validated with zod at the HTTP boundary: positive integer ids, quantity from 1 to 99, at most 50 lines, a valid email. Express 5 forwards errors from async handlers to a single error middleware.
 
-## Deploy (Render)
+## Deploy (Vercel)
+
+`vercel.json` deploys both apps as one Vercel project with two services and one domain:
+
+- `/api/*` → `mini-checkout-api` (the Express app, `backend/src/index.ts`, as a serverless function)
+- everything else → `mini-checkout-web` (the Vite build)
+
+Because the website and the API share a domain, the frontend calls `/api` directly, with no CORS and no API URL to configure.
+
+1. Vercel → **Add New → Project** → import the repository.
+2. **Storage → Create Database → Neon (Postgres)** → connect it to the project. This sets `DATABASE_URL`.
+3. **Redeploy.** The API build runs the migrations and adds the sample products. This step is skipped while `DATABASE_URL` is missing.
+
+## Deploy (Render, alternative)
 
 `render.yaml` is a Render Blueprint. In Render: **New → Blueprint** → pick this repository. It creates:
 

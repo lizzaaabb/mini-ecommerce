@@ -11,7 +11,10 @@ export function createApp(db: Db, opts: { corsOrigins?: string[] } = {}) {
   app.use(cors({ origin: opts.corsOrigins ?? true, allowedHeaders: ["Content-Type", "Idempotency-Key"] }));
   app.use(express.json({ limit: "100kb" }));
 
-  app.use("/api", apiRouter(db));
+  const api = apiRouter(db);
+  app.use("/api", api);
+  // on Vercel the /api prefix may already be removed by the rewrite, so the routes also work without it
+  app.use("/", api);
   app.use((_req, res) => res.status(404).json({ error: { code: "not_found", message: "Not found" } }));
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
