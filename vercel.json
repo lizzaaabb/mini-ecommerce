@@ -4,7 +4,7 @@
     "mini-checkout-api": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "src/index.ts",
+      "entrypoint": "src/app.ts",
       "buildCommand": "npm ci && npm run build && if [ -n \"$DATABASE_URL\" ]; then npm run migrate:prod && npm run seed:prod; else echo 'DATABASE_URL is not set yet: skipping migrations'; fi"
     },
     "mini-checkout-web": {

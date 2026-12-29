@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { createPool, type Db } from "../src/db/pool.js";
 import { migrate } from "../src/db/migrate.js";
-import { createApp } from "../src/app.js";
+import { createApp } from "../src/http.js";
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/checkout_test";

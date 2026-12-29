@@ -166,7 +166,7 @@ I chose this over optimistic locking or a single conditional `UPDATE … WHERE s
 
 `vercel.json` deploys both apps as one Vercel project with two services and one domain:
 
-- `/api/*` → `mini-checkout-api` (the Express app, `backend/src/index.ts`, as a serverless function)
+- `/api/*` → `mini-checkout-api` (the Express app, `backend/src/app.ts`, as a serverless function)
 - everything else → `mini-checkout-web` (the Vite build)
 
 Because the website and the API share a domain, the frontend calls `/api` directly, with no CORS and no API URL to configure.
