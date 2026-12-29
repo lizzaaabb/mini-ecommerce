@@ -1,0 +1,13 @@
+{
+  "name": "mini-checkout",
+  "private": true,
+  "description": "Mini e-commerce checkout: React + Express + PostgreSQL",
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "npm run migrate --prefix backend && npm run seed --prefix backend",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend"
+  }
+}
