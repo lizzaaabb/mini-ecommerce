@@ -5,7 +5,7 @@
   "description": "REST API for the mini e-commerce checkout: products, cart quotes and orders (PostgreSQL)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",

@@ -41,7 +41,7 @@ mini-checkout/
 
 ## Run it locally
 
-You need **Node.js 20+** (22 recommended) and **PostgreSQL**.
+You need **Node.js 22.12+** and **PostgreSQL**.
 
 ### 1. Start PostgreSQL
 
