@@ -3,6 +3,8 @@ import { api, ApiError, type Product, type Quote, type StockProblem } from "../a
 import { useCart } from "../cart/CartContext";
 import { formatCents } from "../lib/money";
 import { go } from "../lib/router";
+import ProductArt from "../components/ProductArt";
+import { ArrowIcon, BagIcon, ShieldIcon } from "../components/Icons";
 
 interface Props {
   products: Product[] | null;
@@ -11,7 +13,7 @@ interface Props {
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-export default function CheckoutPage({ onStockChanged }: Props) {
+export default function CheckoutPage({ products, onStockChanged }: Props) {
   const { lines, dispatch } = useCart();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -35,10 +37,13 @@ export default function CheckoutPage({ onStockChanged }: Props) {
 
   if (!lines.length) {
     return (
-      <div className="narrow center">
-        <h1>Checkout</h1>
-        <p className="muted">Your cart is empty.</p>
-        <a className="btn" href="#/">Back to the shop</a>
+      <div className="narrow">
+        <div className="panel cart-empty big">
+          <span className="empty-icon"><BagIcon size={28} /></span>
+          <h1>Your cart is empty</h1>
+          <p className="muted">Add a few things first, then come back to check out.</p>
+          <a className="btn" href="#/">Back to the shop <ArrowIcon /></a>
+        </div>
       </div>
     );
   }
@@ -88,7 +93,9 @@ export default function CheckoutPage({ onStockChanged }: Props) {
   return (
     <div className="checkout">
       <form className="panel" onSubmit={submit} noValidate>
+        <a href="#/" className="back-link">← Back to shop</a>
         <h1>Checkout</h1>
+        <p className="muted step-title"><span className="step">1</span> Contact details</p>
         <label className="field">
           <span>Full name</span>
           <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={!!fieldErrors.name} />
@@ -100,10 +107,10 @@ export default function CheckoutPage({ onStockChanged }: Props) {
           {fieldErrors.email && <em>{fieldErrors.email}</em>}
         </label>
         {error && <div className="notice error" role="alert">{error}</div>}
-        <button className="btn btn-block" disabled={placing || !quote || problems.length > 0}>
-          {placing ? "Placing order…" : quote ? `Place order · ${formatCents(quote.totalCents)}` : "Place order"}
+        <button className="btn btn-block btn-lg" disabled={placing || !quote || problems.length > 0}>
+          {placing ? <><span className="spinner" aria-hidden="true" /> Placing order…</> : quote ? `Place order · ${formatCents(quote.totalCents)}` : "Place order"}
         </button>
-        <p className="muted small">No payment is taken in this demo. The order is saved with status “pending”.</p>
+        <p className="secure small"><ShieldIcon /> No payment is taken in this demo. The order is saved with status “pending”.</p>
       </form>
 
       <section className="panel summary" aria-labelledby="summary-title">
@@ -124,13 +131,23 @@ export default function CheckoutPage({ onStockChanged }: Props) {
                 <button type="button" className="btn btn-small" onClick={fixQuantities}>Update my cart</button>
               </div>
             )}
-            <ul className="lines compact">
-              {quote.items.map((i) => (
-                <li key={i.productId}>
-                  <span>{i.quantity} × {i.productName}</span>
-                  <span>{formatCents(i.lineTotalCents)}</span>
-                </li>
-              ))}
+            <ul className="summary-lines">
+              {quote.items.map((i) => {
+                const p = products?.find((x) => x.id === i.productId);
+                return (
+                  <li key={i.productId}>
+                    <span className="thumb-wrap">
+                      <ProductArt product={p ?? { id: i.productId, name: i.productName, sku: "", imageUrl: null }} size="thumb" />
+                      <span className="qty-dot">{i.quantity}</span>
+                    </span>
+                    <span className="grow">
+                      <b>{i.productName}</b>
+                      <span className="muted small">{formatCents(i.unitPriceCents)} each</span>
+                    </span>
+                    <span>{formatCents(i.lineTotalCents)}</span>
+                  </li>
+                );
+              })}
             </ul>
             <dl className="totals">
               <div><dt>Subtotal</dt><dd>{formatCents(quote.subtotalCents)}</dd></div>
@@ -140,7 +157,6 @@ export default function CheckoutPage({ onStockChanged }: Props) {
             <p className="muted small">Prices and totals are calculated by the server.</p>
           </>
         )}
-        <a href="#/" className="link-btn">← Keep shopping</a>
       </section>
     </div>
   );
